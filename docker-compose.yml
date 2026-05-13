@@ -1,0 +1,28 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    # Docker automatically reads standard POSTGRES_* keys from the active environment
+    env_file:
+      - .env
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  web:
+    build: .
+    command: python manage.py runserver 0.0.0.0:8000
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    # 🔌 Pass the unified environment file straight into your web container
+    env_file:
+      - .env
+    depends_on:
+      - db
+
+volumes:
+  postgres_data:
