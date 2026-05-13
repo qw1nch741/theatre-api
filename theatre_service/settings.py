@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
 from pathlib import Path
+import os
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -20,12 +21,15 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-_95dpsfa-4p2d9634wvoz=17(9^e8kj+da9jte20x9py88w8h_'
+SECRET_KEY = os.environ.get(
+    "SECRET_KEY", "django-insecure-your-fallback-dev-key-here"
+)
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get("DEBUG", "True") == "True"
 
-ALLOWED_HOSTS = []
+# 1. 🔌 Unlocks routing access within local Docker networks
+ALLOWED_HOSTS = ["*"]
 
 
 # Application definition
@@ -76,9 +80,13 @@ WSGI_APPLICATION = 'theatre_service.wsgi.application'
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+    "default": {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": os.environ.get("POSTGRES_DB", "theatre_db"),
+        "USER": os.environ.get("POSTGRES_USER", "postgres"),
+        "PASSWORD": os.environ.get("POSTGRES_PASSWORD", "supersecretpassword"),
+        "HOST": os.environ.get("POSTGRES_HOST", "db"), # Points directly to your compose service name
+        "PORT": os.environ.get("POSTGRES_PORT", "5432"),
     }
 }
 
